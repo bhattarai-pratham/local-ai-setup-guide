@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local AI Setup Guide</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e5e5e5;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --code-bg: #f4f4f5;
+      --code-border: #e4e4e7;
+      --radius: 6px;
+      --max-width: 780px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    /* ── Layout ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 0;
+    }
+
+    header .inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stack-badges {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    main {
+      max-width: var(--max-width);
+      margin: 48px auto;
+      padding: 0 32px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      margin-top: 64px;
+    }
+
+    footer .inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 32px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── Typography ── */
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 48px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 32px;
+      margin-bottom: 10px;
+    }
+
+    h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 24px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.78rem;
+    }
+
+    p { margin-bottom: 14px; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    ul, ol {
+      padding-left: 1.4em;
+      margin-bottom: 14px;
+    }
+
+    li { margin-bottom: 5px; }
+
+    strong { font-weight: 600; }
+
+    /* ── Overview cards ── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .overview-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+    }
+
+    .overview-card .icon { font-size: 1.4rem; margin-bottom: 8px; }
+    .overview-card h3 { margin: 0 0 4px; font-size: 0.9rem; }
+    .overview-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    /* ── Privacy banner ── */
+    .privacy-banner {
+      background: var(--accent-light);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      color: #1e40af;
+      margin-bottom: 32px;
+    }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin-bottom: 20px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    td {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    td code { background: transparent; padding: 0; }
+
+    /* ── Code ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 1em;
+    }
+
+    /* ── Steps ── */
+    .step {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      background: var(--surface);
+    }
+
+    .step-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .step h3 { margin: 0 0 10px; font-size: 1rem; }
+
+    /* ── Callout ── */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-light);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-bottom: 16px;
+    }
+
+    .callout strong { color: #1e3a8a; }
+
+    /* ── Platform tabs ── */
+    .platform-tabs { margin-bottom: 16px; }
+
+    .tab-buttons {
+      display: flex;
+      gap: 4px;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: var(--code-bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .tab-content {
+      border: 1px solid var(--border);
+      border-radius: 0 var(--radius) var(--radius) var(--radius);
+      padding: 16px 20px;
+      background: var(--surface);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .tab-pane pre { margin-bottom: 0; border: none; padding: 0; background: transparent; }
+
+    /* ── Quick reference ── */
+    .quick-ref {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+
+    .quick-ref h3 { margin-top: 0; }
+
+    /* ── Parts nav ── */
+    .parts-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .part-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: border-color 0.15s;
+    }
+
+    .part-link:hover { border-color: var(--accent); text-decoration: none; }
+
+    .part-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-light);
+      border-radius: 4px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+    }
+
+    /* ── Section divider ── */
+    .section { margin-top: 64px; padding-top: 8px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      main { padding: 0 20px; margin: 32px auto; }
+      header .inner, footer .inner { padding: 0 20px; }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1>Local AI Setup Guide</h1>
+    <p>Ollama &middot; Google Gemma 4 &middot; Obsidian MCP &mdash; fully private, no cloud</p>
+    <div class="stack-badges">
+      <span class="badge">Ollama</span>
+      <span class="badge">Gemma 4</span>
+      <span class="badge">Obsidian</span>
+      <span class="badge">obsidian-mcp</span>
+      <span class="badge">Node.js v18+</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Overview -->
+  <div class="privacy-banner">
+    All data stays on your machine. No API keys. No subscriptions. No cloud.
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-card">
+      <div class="icon">&#x1F9E0;</div>
+      <h3>Ollama</h3>
+      <p>Local model runtime with OpenAI-compatible REST API</p>
+    </div>
+    <div class="overview-card">
+      <div class="icon">&#x2728;</div>
+      <h3>Gemma 4</h3>
+      <p>Google DeepMind open model &mdash; Apache 2.0 licensed</p>
+    </div>
+    <div class="overview-card">
+      <div class="icon">&#x1F4DA;</div>
+      <h3>Obsidian MCP</h3>
+      <p>Bridge between Gemma 4 and your personal knowledge base</p>
+    </div>
+  </div>
+
+  <p>By the end of this guide you will have Gemma 4 running locally, connected to your Obsidian vault via MCP, with full read and write access to your notes.</p>
+
+  <!-- Contents -->
+  <h2>Contents</h2>
+  <nav class="parts-nav">
+    <a href="#prerequisites" class="part-link"><span class="part-num">0</span> Prerequisites</a>
+    <a href="#part1" class="part-link"><span class="part-num">1</span> Install Ollama</a>
+    <a href="#part2" class="part-link"><span class="part-num">2</span> Install Google Gemma 4</a>
+    <a href="#part3" class="part-link"><span class="part-num">3</span> Set Up Obsidian</a>
+    <a href="#part4" class="part-link"><span class="part-num">4</span> Connect Obsidian MCP to Gemma 4</a>
+    <a href="#troubleshooting" class="part-link"><span class="part-num">5</span> Troubleshooting</a>
+    <a href="#quickref" class="part-link"><span class="part-num">&#x2605;</span> Quick Reference</a>
+  </nav>
+
+  <!-- Prerequisites -->
+  <div class="section" id="prerequisites">
+    <h2>Prerequisites</h2>
+
+    <h3>Hardware</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>RAM</th><th>VRAM (GPU)</th><th>Disk</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>gemma4:e2b</code> &mdash; 2B</td><td>8 GB</td><td>4 GB</td><td>7.2 GB</td></tr>
+          <tr><td><code>gemma4:e4b</code> &mdash; 4B <strong>(recommended)</strong></td><td>12 GB</td><td>6 GB</td><td>9.6 GB</td></tr>
+          <tr><td><code>gemma4:26b</code> &mdash; MoE</td><td>16 GB</td><td>8 GB</td><td>18 GB</td></tr>
+          <tr><td><code>gemma4:31b</code> &mdash; Dense</td><td>32 GB</td><td>20 GB</td><td>24 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><strong>Not sure which to pick?</strong> Start with <code>gemma4:e4b</code>. Runs on most modern laptops, excellent for everyday tasks.</div>
+
+    <h3>Software</h3>
+    <ul>
+      <li><strong>OS:</strong> Windows 10+, macOS 14 (Sonoma)+, or Linux (Ubuntu 20.04+)</li>
+      <li><strong>Node.js:</strong> v18 or higher &mdash; required for Obsidian MCP</li>
+      <li><strong>Internet:</strong> needed only for initial downloads</li>
+    </ul>
+
+    <h4>Check Node.js version</h4>
+    <pre><code>node --version
+# Should print v18.x.x or higher</code></pre>
+    <p>If not installed, download from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> and install the LTS version.</p>
+  </div>
+
+  <!-- Part 1 -->
+  <div class="section" id="part1">
+    <h2>Part 1 &mdash; Install Ollama</h2>
+    <p>Ollama is the runtime that downloads and runs AI models locally. It exposes a local REST API compatible with the OpenAI format, so any tool built for ChatGPT can use your local model instead.</p>
+
+    <div class="step">
+      <div class="step-label">Step 1.1</div>
+      <h3>Download and install</h3>
+
+      <div class="platform-tabs">
+        <div class="tab-buttons">
+          <button class="tab-btn active" onclick="switchTab(this, 'macos-install')">macOS</button>
+          <button class="tab-btn" onclick="switchTab(this, 'win-install')">Windows</button>
+          <button class="tab-btn" onclick="switchTab(this, 'linux-install')">Linux</button>
+        </div>
+        <div class="tab-content">
+          <div id="macos-install" class="tab-pane active">
+            <p>Download from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>, open the <code>.dmg</code>, drag Ollama to Applications, then open it from Applications &mdash; it will appear in your menu bar.</p>
+            <p>Or use Homebrew:</p>
+            <pre><code>brew install ollama</code></pre>
+          </div>
+          <div id="win-install" class="tab-pane">
+            <p>Download the installer from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a> and run the <code>.exe</code>. Or use winget:</p>
+            <pre><code>winget install Ollama.Ollama</code></pre>
+          </div>
+          <div id="linux-install" class="tab-pane">
+            <p>Run the official one-line install script:</p>
+            <pre><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre>
+            <p>This installs the binary and creates a <code>systemd</code> service so Ollama starts on boot.</p>
+            <pre><code>sudo systemctl status ollama</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 1.2</div>
+      <h3>Verify the installation</h3>
+      <pre><code>ollama --version
+# ollama version 0.6.x</code></pre>
+      <p>If you get "command not found", restart your terminal. On Windows you may need to restart your computer for PATH to update.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 1.3 &mdash; Linux only</div>
+      <h3>Start the Ollama server</h3>
+      <p>macOS and Windows start the server automatically. On Linux:</p>
+      <pre><code>ollama serve
+
+# Or as a background service:
+sudo systemctl start ollama
+sudo systemctl enable ollama   # auto-start on boot</code></pre>
+    </div>
+  </div>
+
+  <!-- Part 2 -->
+  <div class="section" id="part2">
+    <h2>Part 2 &mdash; Install Google Gemma 4</h2>
+    <p>Gemma 4 is Google DeepMind's latest open model family, licensed under Apache 2.0 &mdash; free for personal and commercial use.</p>
+
+    <div class="step">
+      <div class="step-label">Step 2.1</div>
+      <h3>Pull and run Gemma 4</h3>
+      <p>This downloads the default model (E4B, 9.6 GB) and opens a chat session:</p>
+      <pre><code>ollama run gemma4</code></pre>
+      <p>To choose a specific size:</p>
+      <pre><code># Smallest — basic laptops (7.2 GB)
+ollama run gemma4:e2b
+
+# Recommended for most users (9.6 GB)
+ollama run gemma4:e4b
+
+# High quality — MoE, needs 8 GB VRAM (18 GB)
+ollama run gemma4:26b
+
+# Best quality — Dense 31B, needs 20 GB VRAM (24 GB)
+ollama run gemma4:31b</code></pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2.2</div>
+      <h3>Test the chat session</h3>
+      <p>Once downloaded, Ollama drops into a prompt:</p>
+      <pre><code>&gt;&gt;&gt; Send a message (/? for help)</code></pre>
+      <p>Type a question and press Enter. To exit:</p>
+      <pre><code>&gt;&gt;&gt; /bye</code></pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2.3</div>
+      <h3>Verify the API</h3>
+      <p>Ollama exposes a REST API at <code>http://localhost:11434</code>. Test it:</p>
+      <pre><code>curl http://localhost:11434/api/generate \
+  -d '{"model": "gemma4", "prompt": "Hello!", "stream": false}'</code></pre>
+      <p>You should receive a JSON response with Gemma 4's reply.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Reference</div>
+      <h3>Useful Ollama commands</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>ollama list</code></td><td>List all downloaded models</td></tr>
+            <tr><td><code>ollama pull gemma4</code></td><td>Download latest version of a model</td></tr>
+            <tr><td><code>ollama rm gemma4:e2b</code></td><td>Remove a model to free disk space</td></tr>
+            <tr><td><code>ollama ps</code></td><td>Show currently running models</td></tr>
+            <tr><td><code>ollama show gemma4</code></td><td>Show model details and configuration</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Part 3 -->
+  <div class="section" id="part3">
+    <h2>Part 3 &mdash; Set Up Obsidian</h2>
+    <p>Obsidian is a local-first note-taking app that stores all notes as plain Markdown files. It is your personal knowledge base.</p>
+
+    <div class="step">
+      <div class="step-label">Step 3.1</div>
+      <h3>Download and install Obsidian</h3>
+      <p>Download from <a href="https://obsidian.md" target="_blank" rel="noopener">obsidian.md</a> and install:</p>
+      <ul>
+        <li><strong>Windows:</strong> run the <code>.exe</code> installer</li>
+        <li><strong>macOS:</strong> open the <code>.dmg</code> and drag Obsidian to Applications</li>
+        <li><strong>Linux:</strong> run the <code>.AppImage</code> or install via Snap/Flatpak</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.2</div>
+      <h3>Create a vault</h3>
+      <ol>
+        <li>Click <strong>Create new vault</strong></li>
+        <li>Give it a name &mdash; for example <code>My Knowledge Base</code></li>
+        <li>Choose a folder on your computer</li>
+        <li>Click <strong>Create</strong></li>
+      </ol>
+      <div class="callout"><strong>Remember this folder path.</strong> You will need it in Part 4 when connecting the MCP server.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.3</div>
+      <h3>Install the Local REST API plugin</h3>
+      <ol>
+        <li>Open <strong>Settings</strong> (gear icon, bottom left)</li>
+        <li>Click <strong>Community plugins</strong> in the left sidebar</li>
+        <li>Turn off <strong>Restricted mode</strong> if prompted, then click <strong>Browse</strong></li>
+        <li>Search for <code>Local REST API</code></li>
+        <li>Click <strong>Install</strong>, then <strong>Enable</strong></li>
+        <li>Go back to Settings &rarr; <strong>Local REST API</strong></li>
+        <li>Copy the <strong>API Key</strong> shown &mdash; you will need it in Part 4</li>
+      </ol>
+      <div class="callout">The plugin creates a local HTTPS server inside Obsidian on port <code>27124</code>. Obsidian must be open and running for the MCP connection to work.</div>
+    </div>
+  </div>
+
+  <!-- Part 4 -->
+  <div class="section" id="part4">
+    <h2>Part 4 &mdash; Connect Obsidian MCP to Gemma 4</h2>
+    <p>The Obsidian MCP server bridges Gemma 4 and your vault. Once connected, Gemma 4 can search, read, and write notes directly.</p>
+
+    <div class="step">
+      <div class="step-label">Step 4.1</div>
+      <h3>Install the MCP server</h3>
+      <pre><code>npx obsidian-mcp /path/to/your/vault</code></pre>
+      <p>Examples:</p>
+      <pre><code># macOS / Linux
+npx obsidian-mcp /Users/pratham/Documents/MyKnowledgeBase
+
+# Windows
+npx obsidian-mcp C:/Users/Pratham/Documents/MyKnowledgeBase</code></pre>
+      <p><code>npx</code> downloads and runs the package automatically. Node.js v18+ must be installed.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 4.2</div>
+      <h3>Configure the MCP client</h3>
+      <p>Install <strong>mcphost</strong>, a lightweight CLI bridge:</p>
+
+      <div class="platform-tabs">
+        <div class="tab-buttons">
+          <button class="tab-btn active" onclick="switchTab(this, 'mcp-mac')">macOS / Linux</button>
+          <button class="tab-btn" onclick="switchTab(this, 'mcp-win')">Windows</button>
+        </div>
+        <div class="tab-content">
+          <div id="mcp-mac" class="tab-pane active">
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/mark3labs/mcphost/main/install.sh | bash</code></pre>
+          </div>
+          <div id="mcp-win" class="tab-pane">
+            <p>Download the binary from the <a href="https://github.com/mark3labs/mcphost/releases" target="_blank" rel="noopener">mcphost releases page</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <p>Create <code>~/mcp-config.json</code>:</p>
+      <pre><code>{
+  "mcpServers": {
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "obsidian-mcp", "/path/to/your/vault"],
+      "env": {
+        "OBSIDIAN_API_KEY": "your-api-key-from-step-3.3"
+      }
+    }
+  }
+}</code></pre>
+
+      <p>Start mcphost with Gemma 4:</p>
+      <pre><code>mcphost -m ollama:gemma4 --config ~/mcp-config.json</code></pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 4.3</div>
+      <h3>What Gemma 4 can do with your vault</h3>
+      <p>Once connected, you can ask things like:</p>
+      <pre><code>Search my notes for anything about machine learning</code></pre>
+      <pre><code>Read the file Research/AI Ethics.md and summarize it</code></pre>
+      <pre><code>What did I write about project deadlines last month?</code></pre>
+      <pre><code>Create a new note called "AI Summary" with a summary of what I know about local AI</code></pre>
+      <p>Gemma 4 calls the appropriate Obsidian MCP tools automatically.</p>
+    </div>
+  </div>
+
+  <!-- Troubleshooting -->
+  <div class="section" id="troubleshooting">
+    <h2>Part 5 &mdash; Troubleshooting</h2>
+
+    <h3>Ollama not responding</h3>
+    <pre><code>curl http://localhost:11434</code></pre>
+    <p>If no response, start manually:</p>
+    <pre><code>ollama serve</code></pre>
+
+    <h3>Port 11434 already in use</h3>
+    <pre><code># Find what's using the port (macOS / Linux)
+lsof -i :11434
+
+# Kill the process and restart
+sudo pkill ollama
+ollama serve</code></pre>
+
+    <h3>Model download slow or interrupted</h3>
+    <pre><code>ollama rm gemma4
+ollama pull gemma4</code></pre>
+
+    <h3>Obsidian MCP can't connect to vault</h3>
+    <ul>
+      <li>Make sure <strong>Obsidian is open</strong> when running the MCP server</li>
+      <li>Make sure <strong>Local REST API plugin is enabled</strong> in settings</li>
+      <li>Double-check API key matches plugin settings</li>
+      <li>Confirm vault path in <code>mcp-config.json</code> uses correct slash style for your OS</li>
+    </ul>
+
+    <h3>npx command not found</h3>
+    <p>Node.js not installed or not on PATH. Download from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>, reinstall, then restart terminal.</p>
+
+    <h3>Gemma 4 gives poor or slow responses</h3>
+    <ul>
+      <li>Try smaller model (<code>gemma4:e2b</code>) if hardware is limited</li>
+      <li>Lower temperature via a Modelfile &mdash; see <a href="https://ollama.com" target="_blank" rel="noopener">Ollama docs</a></li>
+      <li>Check GPU is in use: run <code>ollama ps</code> while model is loaded, check Processor column</li>
+    </ul>
+  </div>
+
+  <!-- Quick Reference -->
+  <div class="section" id="quickref">
+    <h2>Quick Reference</h2>
+
+    <div class="quick-ref">
+      <h3>Start the full stack</h3>
+      <pre><code># 1. Start Ollama (macOS/Windows: just open the app)
+ollama serve
+
+# 2. Open Obsidian (must stay open)
+
+# 3. Start MCP session with Gemma 4
+mcphost -m ollama:gemma4 --config ~/mcp-config.json</code></pre>
+    </div>
+
+    <h3>Useful links</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Resource</th><th>URL</th></tr></thead>
+        <tbody>
+          <tr><td>Ollama download</td><td><a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a></td></tr>
+          <tr><td>Gemma 4 on Ollama</td><td><a href="https://ollama.com/library/gemma4" target="_blank" rel="noopener">ollama.com/library/gemma4</a></td></tr>
+          <tr><td>Obsidian download</td><td><a href="https://obsidian.md" target="_blank" rel="noopener">obsidian.md</a></td></tr>
+          <tr><td>obsidian-mcp on GitHub</td><td><a href="https://github.com/StevenStavrakis/obsidian-mcp" target="_blank" rel="noopener">github.com/StevenStavrakis/obsidian-mcp</a></td></tr>
+          <tr><td>mcphost on GitHub</td><td><a href="https://github.com/mark3labs/mcphost" target="_blank" rel="noopener">github.com/mark3labs/mcphost</a></td></tr>
+          <tr><td>Node.js download</td><td><a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="inner">
+    Prepared by Pratham Bhattarai &mdash; PMP MAPP Assessment, Student ID 321280 &middot; Last updated April 2026
+  </div>
+</footer>
+
+<script>
+  function switchTab(btn, panelId) {
+    const tabContent = btn.closest('.platform-tabs').querySelector('.tab-content');
+    tabContent.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.closest('.tab-buttons').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    tabContent.querySelector('#' + panelId).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
