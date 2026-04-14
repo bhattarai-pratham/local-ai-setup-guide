@@ -275,43 +275,42 @@ The first time you run this, npx will ask you to confirm the installation of the
 
 ### Step 4.2 — Configure the MCP client
 
-To let Gemma 4 use the Obsidian MCP server, you need an MCP-aware client. The simplest option is **mcphost**, a lightweight command-line bridge.
+To let Gemma 4 use the Obsidian MCP server, you need an MCP-aware client. **kit** (Knowledge Inference Tool) is a powerful AI agent CLI with built-in MCP support and native Ollama integration.
 
-**Install mcphost:**
+**Install kit:**
 
 ```bash
-# macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/mark3labs/mcphost/main/install.sh | bash
+# Using npm (recommended)
+npm install -g @mark3labs/kit
 
-# Windows — download the binary from:
-# https://github.com/mark3labs/mcphost/releases
+# Using bun
+bun install -g @mark3labs/kit
+
+# Using Go
+go install github.com/mark3labs/kit/cmd/kit@latest
 ```
 
-**Create a config file** — save this as `mcp-config.json` in your home directory:
+**Create a config file** — save this as `~/.kit.yml` in your home directory:
 
-```json
-{
-  "mcpServers": {
-    "obsidian": {
-      "command": "npx",
-      "args": ["-y", "obsidian-mcp", "/path/to/your/vault"],
-      "env": {
-        "OBSIDIAN_API_KEY": "your-api-key-from-step-3.3"
-      }
-    }
-  }
-}
+```yaml
+model: ollama/gemma4
+mcpServers:
+  obsidian:
+    type: local
+    command: ["npx", "-y", "obsidian-mcp", "/path/to/your/vault"]
+    environment:
+      OBSIDIAN_API_KEY: "your-api-key-from-step-3.3"
 ```
 
 Replace `/path/to/your/vault` with your vault path and `your-api-key-from-step-3.3` with the API key you copied from the Local REST API plugin settings.
 
-**Start mcphost with Gemma 4:**
+**Start kit with Gemma 4:**
 
 ```bash
-mcphost -m ollama:gemma4 --config ~/mcp-config.json
+kit
 ```
 
-This launches an interactive chat session where Gemma 4 has access to all the tools exposed by the Obsidian MCP server.
+This launches an interactive chat session where Gemma 4 has access to all the tools exposed by the Obsidian MCP server. kit also supports non-interactive mode, session history, themes, and extensions.
 
 ### Step 4.3 — What Gemma 4 can now do with your vault
 
@@ -377,7 +376,7 @@ ollama pull gemma4
 - Make sure **Obsidian is open** when you run the MCP server
 - Make sure the **Local REST API plugin is enabled** in Obsidian settings
 - Double-check the API key matches what is shown in the plugin settings
-- Confirm the vault path in your `mcp-config.json` is correct and uses the right slash style for your OS
+- Confirm the vault path in your `~/.kit.yml` is correct and uses the right slash style for your OS
 
 ### npx command not found
 
@@ -401,8 +400,8 @@ ollama serve
 
 # 2. Open Obsidian (must stay open)
 
-# 3. Start the MCP session with Gemma 4
-mcphost -m ollama:gemma4 --config ~/mcp-config.json
+# 3. Start kit (reads ~/.kit.yml automatically)
+kit
 ```
 
 ### Useful links
@@ -413,7 +412,7 @@ mcphost -m ollama:gemma4 --config ~/mcp-config.json
 | Gemma 4 on Ollama      | https://ollama.com/library/gemma4               |
 | Obsidian download      | https://obsidian.md                             |
 | obsidian-mcp on GitHub | https://github.com/StevenStavrakis/obsidian-mcp |
-| mcphost on GitHub      | https://github.com/mark3labs/mcphost            |
+| kit on GitHub          | https://github.com/mark3labs/kit                |
 | Node.js download       | https://nodejs.org                              |
 
 ---

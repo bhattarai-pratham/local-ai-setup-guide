@@ -356,6 +356,7 @@
       <span class="badge">Gemma 4</span>
       <span class="badge">Obsidian</span>
       <span class="badge">obsidian-mcp</span>
+      <span class="badge">kit</span>
       <span class="badge">Node.js v18+</span>
     </div>
   </div>
@@ -613,38 +614,41 @@ npx obsidian-mcp C:/Users/Pratham/Documents/MyKnowledgeBase</code></pre>
     <div class="step">
       <div class="step-label">Step 4.2</div>
       <h3>Configure the MCP client</h3>
-      <p>Install <strong>mcphost</strong>, a lightweight CLI bridge:</p>
+      <p>Install <strong>kit</strong> (Knowledge Inference Tool) &mdash; a powerful AI agent CLI with built-in MCP support and native Ollama integration:</p>
 
       <div class="platform-tabs">
         <div class="tab-buttons">
-          <button class="tab-btn active" onclick="switchTab(this, 'mcp-mac')">macOS / Linux</button>
-          <button class="tab-btn" onclick="switchTab(this, 'mcp-win')">Windows</button>
+          <button class="tab-btn active" onclick="switchTab(this, 'mcp-npm')">npm</button>
+          <button class="tab-btn" onclick="switchTab(this, 'mcp-bun')">bun</button>
+          <button class="tab-btn" onclick="switchTab(this, 'mcp-go')">Go</button>
         </div>
         <div class="tab-content">
-          <div id="mcp-mac" class="tab-pane active">
-            <pre><code>curl -fsSL https://raw.githubusercontent.com/mark3labs/mcphost/main/install.sh | bash</code></pre>
+          <div id="mcp-npm" class="tab-pane active">
+            <pre><code>npm install -g @mark3labs/kit</code></pre>
           </div>
-          <div id="mcp-win" class="tab-pane">
-            <p>Download the binary from the <a href="https://github.com/mark3labs/mcphost/releases" target="_blank" rel="noopener">mcphost releases page</a>.</p>
+          <div id="mcp-bun" class="tab-pane">
+            <pre><code>bun install -g @mark3labs/kit</code></pre>
+          </div>
+          <div id="mcp-go" class="tab-pane">
+            <pre><code>go install github.com/mark3labs/kit/cmd/kit@latest</code></pre>
           </div>
         </div>
       </div>
 
-      <p>Create <code>~/mcp-config.json</code>:</p>
-      <pre><code>{
-  "mcpServers": {
-    "obsidian": {
-      "command": "npx",
-      "args": ["-y", "obsidian-mcp", "/path/to/your/vault"],
-      "env": {
-        "OBSIDIAN_API_KEY": "your-api-key-from-step-3.3"
-      }
-    }
-  }
-}</code></pre>
+      <p>Create <code>~/.kit.yml</code>:</p>
+      <pre><code>model: ollama/gemma4
+mcpServers:
+  obsidian:
+    type: local
+    command: ["npx", "-y", "obsidian-mcp", "/path/to/your/vault"]
+    environment:
+      OBSIDIAN_API_KEY: "your-api-key-from-step-3.3"</code></pre>
 
-      <p>Start mcphost with Gemma 4:</p>
-      <pre><code>mcphost -m ollama:gemma4 --config ~/mcp-config.json</code></pre>
+      <p>Replace <code>/path/to/your/vault</code> with your vault path and <code>your-api-key-from-step-3.3</code> with the API key from the Local REST API plugin settings.</p>
+
+      <p>Start kit:</p>
+      <pre><code>kit</code></pre>
+      <p>kit reads <code>~/.kit.yml</code> automatically and launches an interactive session. It also supports non-interactive mode, session history, 22 built-in themes, and an extension system.</p>
     </div>
 
     <div class="step">
@@ -685,7 +689,7 @@ ollama pull gemma4</code></pre>
       <li>Make sure <strong>Obsidian is open</strong> when running the MCP server</li>
       <li>Make sure <strong>Local REST API plugin is enabled</strong> in settings</li>
       <li>Double-check API key matches plugin settings</li>
-      <li>Confirm vault path in <code>mcp-config.json</code> uses correct slash style for your OS</li>
+      <li>Confirm vault path in <code>~/.kit.yml</code> uses correct slash style for your OS</li>
     </ul>
 
     <h3>npx command not found</h3>
@@ -710,8 +714,8 @@ ollama serve
 
 # 2. Open Obsidian (must stay open)
 
-# 3. Start MCP session with Gemma 4
-mcphost -m ollama:gemma4 --config ~/mcp-config.json</code></pre>
+# 3. Start kit — reads ~/.kit.yml automatically
+kit</code></pre>
     </div>
 
     <h3>Useful links</h3>
@@ -723,7 +727,7 @@ mcphost -m ollama:gemma4 --config ~/mcp-config.json</code></pre>
           <tr><td>Gemma 4 on Ollama</td><td><a href="https://ollama.com/library/gemma4" target="_blank" rel="noopener">ollama.com/library/gemma4</a></td></tr>
           <tr><td>Obsidian download</td><td><a href="https://obsidian.md" target="_blank" rel="noopener">obsidian.md</a></td></tr>
           <tr><td>obsidian-mcp on GitHub</td><td><a href="https://github.com/StevenStavrakis/obsidian-mcp" target="_blank" rel="noopener">github.com/StevenStavrakis/obsidian-mcp</a></td></tr>
-          <tr><td>mcphost on GitHub</td><td><a href="https://github.com/mark3labs/mcphost" target="_blank" rel="noopener">github.com/mark3labs/mcphost</a></td></tr>
+          <tr><td>kit on GitHub</td><td><a href="https://github.com/mark3labs/kit" target="_blank" rel="noopener">github.com/mark3labs/kit</a></td></tr>
           <tr><td>Node.js download</td><td><a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a></td></tr>
         </tbody>
       </table>
